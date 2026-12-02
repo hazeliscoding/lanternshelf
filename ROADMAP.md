@@ -12,12 +12,14 @@ What the design must protect, in this order when two conflict. Everything else g
 
 ## M0: Placeholder
 
-- [ ] A solution with `Lanternshelf.Core` (no Avalonia), `Lanternshelf.Desktop` and `Lanternshelf.Tests`, on .NET SDK 10.0.404 or later, with nullable on and warnings as errors.
-- [ ] A static library screen from the mockup, filled with invented works, and a tray icon that opens and hides it.
-- [ ] Guard tests, each with a positive control: Core never references Avalonia, and only the one AO3 client and the update check may use the network.
-- [ ] CI on Windows: build, tests, format, a NativeAOT publish free of warnings, and gitleaks.
+- [x] A solution with `Lanternshelf.Core` (no Avalonia), `Lanternshelf.Desktop` and `Lanternshelf.Tests`, on .NET SDK 10.0.404 or later, with nullable on and warnings as errors.
+- [x] A static library screen from the mockup, filled with invented works, and a tray icon that opens and hides it.
+- [x] Guard tests, each with a positive control: Core never references Avalonia, and only the one AO3 client and the update check may use the network.
+- [x] CI on Windows: build, tests, format, a NativeAOT publish free of warnings, and gitleaks.
 
 **Done when:** CI passes; the NativeAOT build opens from the tray and shows the static library; and each guard test fails on a deliberate violation.
+
+**Done 2026-12-02,** in [#1](https://github.com/hazeliscoding/lanternshelf/pull/1). CI passed ([run](https://github.com/hazeliscoding/lanternshelf/actions/runs/46965696339)). The NativeAOT build (18.5 MB) opened the library on Windows 11, and a click on its tray icon hid the window and brought it back. A throwaway pull request that planted a network call and a UI name in Core failed on both guards ([#2](https://github.com/hazeliscoding/lanternshelf/pull/2), [run](https://github.com/hazeliscoding/lanternshelf/actions/runs/46968920073)). Not checked by hand: Quit in the tray menu, which a test covers only up to the window closing.
 
 ## M1: Ask AO3, gently (spike)
 
