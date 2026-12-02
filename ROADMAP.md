@@ -56,6 +56,7 @@ A throwaway spike against live AO3 with the owner's account. It settles the ques
 - [ ] The work panel: chapters, saved versions, and the copy on this PC next to AO3's.
 - [ ] The reader: theme, font, size and width, with the place kept.
 - [ ] Reading colours follow Windows contrast themes, and text contrast meets WCAG 1.4.3.
+- [ ] Geist bundled as static TTF files, and the mockup's own title bar in place of the system one.
 - [ ] Settings, the empty state, and the mockup's remaining views.
 
 **Done when:** deleting the index and reopening gives the same library; tests cover each filter and the kept place; and the owner has read a whole work in the reader.
@@ -71,7 +72,7 @@ A throwaway spike against live AO3 with the owner's account. It settles the ques
 
 ## M6: 1.0
 
-- [ ] A signed Setup that updates itself through Velopack from GitHub Releases, installing only when the app closes.
+- [ ] A signed Setup that updates itself through Velopack from GitHub Releases, as Hedgequill does. Settle first when an update installs: a tray app rarely closes, and it must never restart in the middle of saving a work.
 - [ ] `CONTRIBUTING.md`, `SECURITY.md`, screenshots in the README, and Help.
 
 **Done when:** the release installs on a clean Windows runner and updates itself to a test release; and after a month of the owner's reading, every work in their History opens from the library folder with AO3 unreachable.
@@ -111,3 +112,5 @@ A dogfooding log, then public signals after release (issues, downloads). The tes
 ### 2026-12-02
 
 - **Apache-2.0.** Why: it matches the owner's other apps, and its patent grant costs nothing. Gave up: a copyleft license that would keep forks open. No license can stop someone selling a fork; the Never list is this project's promise, not a legal term.
+- **The app updates itself, as Hedgequill does:** Velopack, from this repo's GitHub Releases. Why: a tray app nobody reopens would otherwise stay on its first version, and a fix to how it asks AO3 has to reach everyone. Gave up: an app with no network use besides AO3. The update check is the one other request, and it sends nothing about the reader.
+- **M0 opens the window at launch and keeps the system title bar.** Why: a placeholder should show itself. Gave up, for now: starting hidden in the tray, and the mockup's own title bar, which M4 adds.
