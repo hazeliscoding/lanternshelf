@@ -1,0 +1,113 @@
+# Roadmap
+
+Lanternshelf is a Windows tray app (.NET 10, Avalonia 12) that keeps the owner's own copy of every AO3 fic they read. This file lists the milestones to build, what's out of scope, and every decision so far with its reason.
+
+## Architecture characteristics
+
+What the design must protect, in this order when two conflict. Everything else gets ordinary good design.
+
+1. **Copies outlive everything.** Plain HTML files in a normal folder, which open in any browser without the app. The search index can be rebuilt from the files. An update never replaces a saved work with less.
+2. **Gentle on AO3.** One request at a time, waits between requests, backing off when AO3 is slow or erroring, and never fetching an unchanged work again. The owner's account is never put at risk.
+3. **Light in the background.** A tray app that starts fast and uses little memory.
+
+## M0: Placeholder
+
+- [ ] A solution with `Lanternshelf.Core` (no Avalonia), `Lanternshelf.Desktop` and `Lanternshelf.Tests`, on .NET SDK 10.0.404 or later, with nullable on and warnings as errors.
+- [ ] A static library screen from the mockup, filled with invented works, and a tray icon that opens and hides it.
+- [ ] Guard tests, each with a positive control: Core never references Avalonia, and only the one AO3 client and the update check may use the network.
+- [ ] CI on Windows: build, tests, format, a NativeAOT publish free of warnings, and gitleaks.
+
+**Done when:** CI passes; the NativeAOT build opens from the tray and shows the static library; and each guard test fails on a deliberate violation.
+
+## M1: Ask AO3, gently (spike)
+
+A throwaway spike against live AO3 with the owner's account. It settles the questions the rest depends on, then its findings go under Decisions.
+
+- [ ] Read AO3's Terms of Service and ToS FAQ directly. Until then, the wording this plan rests on comes from search summaries.
+- [ ] Settle how the app signs in: AO3's own sign-in page in an embedded browser, or a form of its own. Either way, only the session is kept.
+- [ ] Settle where a work is saved from: the full-work view, or AO3's HTML download. `robots.txt` disallows `/downloads/` for crawlers.
+- [ ] Settle how to spot a new chapter without fetching the work, and how often History is checked.
+- [ ] Settle the limits: the wait between requests, and what counts as slow.
+
+**Done when:** each question above has a dated decision here with what was observed; the owner's signed-in session has read one page of History and saved one whole work to an HTML file that opens offline in a browser; and the spike's log shows every request it made.
+
+## M2: Save a work
+
+- [ ] The saved file: one HTML file per work with its tags, summary, notes and chapters, readable on its own. Settle the folder layout and file names first.
+- [ ] Writes are atomic, and an update that would drop chapters or text is kept as a new version beside the old one, never over it.
+- [ ] The request queue: one at a time, with M1's waits and back-off, the only path to AO3.
+- [ ] Drag in a link to save a work right away.
+
+**Done when:** against a fake AO3 serving invented works, tests show a work saved and reopened, a shorter update kept beside the fuller copy, a crash mid-write leaving the old file whole, and the queue never running two requests at once or retrying into an erroring server; and a saved file opens in a browser with the app closed.
+
+## M3: Follow your reading
+
+- [ ] Sign in, with the session encrypted by Windows (DPAPI). Sign out forgets it.
+- [ ] Follow History, Bookmarks and Marked for Later, and save what's new.
+- [ ] Updates: new chapters are added to the copy, and an unchanged work is never fetched again.
+- [ ] A work deleted or locked on AO3 keeps its copy and is flagged.
+- [ ] Archive Activity, with its "How Lanternshelf asks" panel, and the offline banner.
+
+**Done when:** against the fake AO3, tests cover a new work in each of the three lists, a new chapter, an unchanged work costing no work fetch, and a deleted and a locked work keeping their copies; no test or file holds a password; and the owner's real History has been followed for a week with no AO3 error or warning.
+
+## M4: Library and reader
+
+- [ ] The library as a list or a grid, with tag filters and sorting by last read, from an index rebuilt from the files.
+- [ ] The work panel: chapters, saved versions, and the copy on this PC next to AO3's.
+- [ ] The reader: theme, font, size and width, with the place kept.
+- [ ] Reading colours follow Windows contrast themes, and text contrast meets WCAG 1.4.3.
+- [ ] Settings, the empty state, and the mockup's remaining views.
+
+**Done when:** deleting the index and reopening gives the same library; tests cover each filter and the kept place; and the owner has read a whole work in the reader.
+
+## M5: Motion and footprint
+
+- [ ] The mockup's motion: its four timings and two curves, rows rising in, the list-to-grid glide, the title morph and the breathing lantern. Settle first which need composition animations.
+- [ ] Reduce motion, from the setting or from Windows, drops every timing to 0.
+- [ ] Looping animations stop while the window is hidden.
+- [ ] Measure startup time and tray memory, and record both here.
+
+**Done when:** a test finds no animation running with the window hidden or with reduce motion on; and the measured startup time and tray memory are written under Decisions as the numbers to keep.
+
+## M6: 1.0
+
+- [ ] A signed Setup that updates itself through Velopack from GitHub Releases, installing only when the app closes.
+- [ ] `CONTRIBUTING.md`, `SECURITY.md`, screenshots in the README, and Help.
+
+**Done when:** the release installs on a clean Windows runner and updates itself to a test release; and after a month of the owner's reading, every work in their History opens from the library folder with AO3 unreachable.
+
+## Later
+
+- macOS and Linux.
+- The owner's own shelves, folders and ratings.
+
+## Not planned
+
+- Hosting, sharing or selling works.
+- Anything that feeds works to AI.
+- A browser extension.
+- Storing the AO3 password.
+
+## How we'll know it works
+
+A dogfooding log, then public signals after release (issues, downloads). The test that matters: the next time AO3 is unreachable, everything the owner has read still opens.
+
+## Decisions
+
+### 2026-11-16
+
+- **A copy of every AO3 fic the owner reads, kept on their own PC.** Why: fics open in tabs were lost in the outage of 2026-10-29 to 2026-11-15. Reading stays on AO3 in the browser.
+- **A desktop app only, no browser extension.** Why: an extension and an app are two things to maintain. Gave up: saving from the page the browser already loaded, which would add no traffic to AO3. The app fetches pages itself.
+- **The app signs in to AO3 and follows History, Bookmarks and Marked for Later.** It saves whole works, updates them, and saves a dragged-in link right away. Only the session is stored, encrypted by Windows. Gave up: working without an account, and any way for the app to sign in again by itself.
+- **The first library has AO3's tags only:** filters, sort by last read, flags for deleted or locked works, and a reader that keeps the place. Gave up: the owner's own shelves, folders and ratings, which wait under Later.
+- **Free and open source, in a public repo.** Why: AO3's ToS FAQ forbids apps that paywall AO3 content (wording from a search summary, to be read directly in M1), and fandom turned on ao3.life for reposting and selling. Gave up: any income from it.
+- **Windows only for now.** Why: it's the owner's platform, and it avoids Apple's yearly notarization fee and a second set of builds to test. Gave up: Mac and Linux readers, for now.
+- **The three architecture characteristics above.** Gave up: speed of saving, since gentle comes before fast, and a compact database as the store, since files come first.
+- **Never: hosting, sharing, selling, AI, or storing the password.**
+- **The name is Lanternshelf.** No GitHub user, organization, repo or winget package had it. Dropped: "Archive of My Own" (too close to the OTW's name), Otterkeep (taken) and Lanternleaf. Not checked: the Microsoft Store, USPTO, and who holds `lanternshelf.com`.
+- **The [mockup](https://claude.ai/artifact/HBtu4vFVHiJkF8Axyn633H) directs the design, and the app keeps its motion.** Gave up: the freedom to redesign in code.
+- **Avalonia with NativeAOT, and Velopack for updates.** Why: it's what the owner's other tray apps use, and NativeAOT keeps the tray footprint small. Gave up: reflection-based libraries.
+
+### 2026-12-02
+
+- **Apache-2.0.** Why: it matches the owner's other apps, and its patent grant costs nothing. Gave up: a copyleft license that would keep forks open. No license can stop someone selling a fork; the Never list is this project's promise, not a legal term.
