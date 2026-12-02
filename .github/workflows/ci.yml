@@ -69,6 +69,7 @@ jobs:
       - name: Record the sizes
         if: ${{ !cancelled() }}
         run: |
+          if [ ! -d artifacts/aot ]; then echo "Nothing was published."; exit 0; fi
           {
             echo "### NativeAOT on win-x64"
             echo '| File | Bytes |'
