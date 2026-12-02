@@ -12,13 +12,13 @@ These are the working rules for agents in this repo. Lanternshelf is a Windows t
 ## Hard rules
 
 - **Never host, share, sell or feed AI.** No upload, export-to-web, sync server, sharing link or AI feature, and no code that sends a saved work anywhere. The works belong to their authors, AO3's terms forbid apps that host or paywall its content, and fandom shut down a site that did.
-- **Gentle on AO3.** Every request to AO3 goes through the one request queue: one at a time, a wait between requests, back-off when AO3 is slow or erroring, and no fetch of a work that hasn't changed. Never add a second path to AO3, run requests in parallel, retry in a tight loop, or loosen a limit without the owner. AO3 bans accounts that burden its servers, and the account at risk is the owner's.
+- **Gentle on AO3.** Every request to AO3 goes through the one request queue: one at a time, a wait between requests, back-off when AO3 is slow or erroring, and no fetch of a work that hasn't changed. Never add a second path to AO3, run requests in parallel, retry in a tight loop, or loosen a limit without the owner. AO3's terms forbid disrupting the site and let it ban a program that causes problems, and the account at risk is the owner's.
 - **Never store the password.** Only the signed-in session is kept, encrypted with Windows DPAPI. The password is never written to disk, a log, a test or a crash report. A leaked session expires; a leaked password doesn't.
 - **Never replace a saved work with less.** Write atomically (temporary file, then replace). When an update has fewer chapters or less text than the copy, or AO3 says the work is deleted or locked, the copy stays and the new state is recorded beside it. The app exists for the day AO3 has less than the reader does.
 - **Copies stay plain HTML** that opens in any browser without Lanternshelf. The index is a cache rebuilt from the files; never keep anything only in the index.
 - **The UI follows the mockup,** including its motion: four timings (140, 220, 300 and 420 ms), the ease-out curve `cubic-bezier(.22,1,.36,1)` and the light spring `cubic-bezier(.3,1.12,.5,1)`. Every timing drops to 0 when the Reduce motion setting or Windows' own is on. Looping animations stop while the window is hidden, so the tray app stays light.
 - **Tests and fixtures use invented works, never a real fic,** and never the owner's History. This repo is public, and a real fic in it would be hosting one.
-- **Tests never call live AO3.** They run against a fake. Only M1's spike, run by hand with the owner, touches the real site.
+- **Tests never call live AO3.** They run against a fake. Only M1's spike (`spike/Ao3Spike`), run by hand by the owner, touches the real site. Never run it for them: it asks for their password.
 
 ## Code
 
