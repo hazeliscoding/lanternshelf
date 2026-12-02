@@ -1,0 +1,4 @@
+<Project>
+  <!-- Replaces Avalonia.BuildServices' telemetry target, which sends from the build machine. -->
+  <Target Name="AvaloniaStats" />
+</Project>

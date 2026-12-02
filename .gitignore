@@ -20,3 +20,6 @@ Thumbs.db
 # Agent guidelines are committed; this overrides the global gitignore
 !AGENTS.md
 !CLAUDE.md
+
+# A repo-local SDK, which global.json prefers when it exists
+.dotnet/
