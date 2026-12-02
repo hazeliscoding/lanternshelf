@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Works, saving, the request queue and the AO3 client. No UI: CorePurityTests fails if this project so much as names the UI framework. -->
+  <PropertyGroup>
+    <RootNamespace>Lanternshelf.Core</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+</Project>

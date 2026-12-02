@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Lanternshelf.Core/Lanternshelf.Core.csproj" />
+    <Project Path="src/Lanternshelf.Desktop/Lanternshelf.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Lanternshelf.Tests/Lanternshelf.Tests.csproj" />
+  </Folder>
+</Solution>
