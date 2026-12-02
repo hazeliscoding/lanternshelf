@@ -25,11 +25,13 @@ What the design must protect, in this order when two conflict. Everything else g
 
 A throwaway spike against live AO3 with the owner's account. It settles the questions the rest depends on, then its findings go under Decisions.
 
-- [ ] Read AO3's Terms of Service and ToS FAQ directly. Until then, the wording this plan rests on comes from search summaries.
+- [x] Read AO3's Terms of Service and ToS FAQ directly. Until then, the wording this plan rests on comes from search summaries.
 - [ ] Settle how the app signs in: AO3's own sign-in page in an embedded browser, or a form of its own. Either way, only the session is kept.
 - [ ] Settle where a work is saved from: the full-work view, or AO3's HTML download. `robots.txt` disallows `/downloads/` for crawlers.
 - [ ] Settle how to spot a new chapter without fetching the work, and how often History is checked.
 - [ ] Settle the limits: the wait between requests, and what counts as slow.
+
+`spike/Ao3Spike` is the spike: at most four requests, ten seconds apart, no retry, and a log of each. Its header has the commands. It goes when M2's request queue arrives.
 
 **Done when:** each question above has a dated decision here with what was observed; the owner's signed-in session has read one page of History and saved one whole work to an HTML file that opens offline in a browser; and the spike's log shows every request it made.
 
@@ -65,12 +67,12 @@ A throwaway spike against live AO3 with the owner's account. It settles the ques
 
 ## M5: Motion and footprint
 
-- [ ] The mockup's motion: its four timings and two curves, rows rising in, the list-to-grid glide, the title morph and the breathing lantern. Settle first which need composition animations.
+- [ ] The mockup's motion: its four timings and two curves, rows rising in, the list-to-grid glide, the title morph and the breathing lantern, built the way Hedgequill builds its motion: one `Themes/Motion` that holds the timings and curves and can switch everything off. Settle first which need composition animations.
 - [ ] Reduce motion, from the setting or from Windows, drops every timing to 0.
 - [ ] Looping animations stop while the window is hidden.
 - [ ] Measure startup time and tray memory, and record both here.
 
-**Done when:** a test finds no animation running with the window hidden or with reduce motion on; and the measured startup time and tray memory are written under Decisions as the numbers to keep.
+**Done when:** the owner has compared each motion with the mockup side by side and found none missing or cheaper; a test finds no animation running with the window hidden or with reduce motion on; and the measured startup time and tray memory are written under Decisions as the numbers to keep.
 
 ## M6: 1.0
 
@@ -116,3 +118,14 @@ A dogfooding log, then public signals after release (issues, downloads). The tes
 - **Apache-2.0.** Why: it matches the owner's other apps, and its patent grant costs nothing. Gave up: a copyleft license that would keep forks open. No license can stop someone selling a fork; the Never list is this project's promise, not a legal term.
 - **The app updates itself, as Hedgequill does:** Velopack, from this repo's GitHub Releases. Why: a tray app nobody reopens would otherwise stay on its first version, and a fix to how it asks AO3 has to reach everyone. Gave up: an app with no network use besides AO3. The update check is the one other request, and it sends nothing about the reader.
 - **M0 opens the window at launch and keeps the system title bar.** Why: a placeholder should show itself. Gave up, for now: starting hidden in the tray, and the mockup's own title bar, which M4 adds.
+- **AO3's terms allow what Lanternshelf does, and forbid what it never will.** Read on 2026-12-02: the Terms of Service (effective 2024-11-19), the ToS FAQ and `robots.txt`.
+  - The FAQ generally allows bots and scraping whose purpose breaks no policy. It forbids them for spam, commercial promotion, commercial generative AI, and an app that hosts or paywalls AO3 content. It calls charging for an app that gates works, or copying works to sell, a violation.
+  - The terms forbid commercial use of content, and interfering with or disrupting the site. AO3 may limit bots through `robots.txt`, ask a program that causes problems to stop, or ban it.
+  - `robots.txt` disallows `/downloads/`, `/works?` and the searches for every agent. A work's own page with `view_full_work=true` isn't disallowed.
+  - None of the three gives a number for how often a program may ask. The limits rest on what M1 observes, and on staying far below a person's pace.
+  - This replaces the search summaries behind the 2026-11-16 decisions. They hold. One wording was too strong: AO3 says it may ban a program, not that it bans accounts. `AGENTS.md` now says so.
+- **Seen signed out, in a browser, the same day. Recommended, not decided, until the spike has run with the owner's session:**
+  - Sign-in is a plain form (`user[login]`, `user[password]`, a form token) with no CAPTCHA on it, so a form of the app's own looks possible. An embedded browser would add a browser engine to a tray app.
+  - The full-work view returned a three-chapter work whole in one request (14 KB sent, 50 KB of HTML), with its tags, summary, notes and statistics. With `/downloads/` disallowed, save from the full-work view.
+  - Every work in a listing carries its chapter count and its date, so one page of twenty should tell which works changed without fetching any of them.
+- **Motion is a feature, as in Hedgequill, and M5 isn't done until the owner has compared it with the mockup.** Why: the owner asked for motion of Hedgequill's quality, and a test can show an animation runs, not that it feels right. Gave up: closing M5 on tests alone.
