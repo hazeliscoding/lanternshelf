@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- M1's throwaway spike: the only code that may call live AO3, and only when the owner runs it by hand.
+       It stays out of Lanternshelf.slnx, so the build, the tests and CI never run it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Lanternshelf.Spike</RootNamespace>
+  </PropertyGroup>
+
+</Project>
