@@ -6,6 +6,7 @@ Lanternshelf's look comes from the [mockup](https://claude.ai/artifact/HBtu4vFVH
 
 - `mark.svg` and `mark-dark.svg`: the lantern, drawn in 1.5 px strokes on a 24 × 24 grid, with the flame filled in the accent. The paths are the mockup's own.
 - `lockup.svg` and `lockup-dark.svg`: the mark beside the wordmark in bold Literata, outlined to paths because GitHub can't load web fonts inside an SVG. `scripts/make_lockup.py` rebuilds them from the marks; rerun it whenever a mark changes.
+- `app-icon.svg`: the dark mark on a midnight tile, with a heavier stroke so it reads at 16 px in the tray. `scripts/make_icons.py` builds `app-icon.png` and `app-icon.ico` from it.
 - In the app the flame takes the chosen accent. It breathes while syncing (scale .86 to 1.06, opacity .75 to 1, over 3.2 s) and is an outline when paused.
 
 | | Light | Dark |
