@@ -25,6 +25,8 @@ These are the working rules for agents in this repo. Lanternshelf is a Windows t
 - .NET 10 with nullable on and warnings as errors.
 - `Lanternshelf.Core` holds saving, the request queue, the index and the AO3 client, and never references Avalonia. `Lanternshelf.Desktop` is the app. `Lanternshelf.Tests` holds the tests.
 - NativeAOT must stay free of warnings: no reflection-based serialization. Use source generators.
+- `SampleLibrary` holds the invented works the placeholder screen shows. It goes when the library folder arrives.
+- The network guard allows two files, `Core/Ao3/Ao3Client.cs` and `Desktop/Updates/Updater.cs`. Add a file to its list only with a decision in `ROADMAP.md`.
 - Structural rules get tests. When a decision is a rule about the code's shape, add a test that fails when it's broken, with a positive control.
 
 ## Brand
@@ -50,6 +52,14 @@ One meaning per term. Use these words in code, docs and commits.
 - **Session:** what AO3 gives a signed-in browser. It's the only credential kept.
 - **Request queue:** the single path to AO3, which enforces the gentle limits.
 - **Gone:** a work AO3 now reports as deleted or locked. Its copy stays.
+
+## Commands
+
+- `dotnet build` builds everything. `dotnet test --project tests/Lanternshelf.Tests` runs the tests, the guards among them. `dotnet format --verify-no-changes` checks style, as CI does.
+- `global.json` pins .NET SDK 10.0.404 or later, because older 10.0 SDKs bring a NativeAOT compiler with a known vulnerability. It looks in a repo-local `.dotnet/` first (git-ignored), then the system install.
+- `dotnet publish src/Lanternshelf.Desktop -c Release -r win-x64 -o artifacts/aot -warnaserror` builds the NativeAOT app. With Visual Studio 18, put `%ProgramFiles(x86)%\Microsoft Visual Studio\Installer` on `PATH` first, or the link step fails because `vswhere.exe` isn't found.
+- `uv run --no-project --with resvg-py --with pillow python -I scripts/make_icons.py docs/brand` rebuilds the app icons from `app-icon.svg`.
+- `src/Lanternshelf.Desktop/Assets/Fonts/SOURCES.md` says where each bundled font came from and how to rebuild it.
 
 ## Working style
 
