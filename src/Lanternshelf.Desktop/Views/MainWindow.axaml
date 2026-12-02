@@ -1,0 +1,133 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Lanternshelf.Desktop.Views"
+        x:Class="Lanternshelf.Desktop.Views.MainWindow"
+        Title="Lanternshelf"
+        Icon="avares://Lanternshelf/Assets/app-icon.ico"
+        Width="1100" Height="720" MinWidth="760" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgWindow}"
+        Foreground="{StaticResource TextPrimary}"
+        FontFamily="{StaticResource Sans}" FontSize="13">
+  <Window.Styles>
+    <Style Selector="Border.nav">
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Border.nav.selected">
+      <Setter Property="Background" Value="{StaticResource AccentSelected}" />
+    </Style>
+    <Style Selector="Border.nav TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+    </Style>
+    <Style Selector="Border.nav.selected TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.chip">
+      <Setter Property="Background" Value="{StaticResource BgControl}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="7,2" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+    </Style>
+    <Style Selector="Border.chip TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+    </Style>
+  </Window.Styles>
+
+  <Grid ColumnDefinitions="230,*">
+    <!-- Sidebar -->
+    <DockPanel Margin="10,14,10,12">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="9" Margin="10,2,0,16">
+        <Viewbox Width="20" Height="20">
+          <Canvas Width="24" Height="24">
+            <Path Data="{StaticResource LanternFrame}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" />
+            <Path Data="{StaticResource LanternFlame}" Fill="{StaticResource Accent}" Stroke="{StaticResource Accent}" StrokeThickness="1.5" StrokeJoin="Round" />
+          </Canvas>
+        </Viewbox>
+        <TextBlock Text="Lanternshelf" FontFamily="{StaticResource Serif}" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="10,0">
+        <StackPanel>
+          <TextBlock Text="All saved copies verified" FontSize="12" Foreground="{StaticResource TextSecondary}" />
+          <TextBlock Text="Up to date" FontSize="12" Foreground="{StaticResource TextTertiary}" />
+        </StackPanel>
+        <TextBlock Text="Settings" Foreground="{StaticResource TextSecondary}" />
+      </StackPanel>
+
+      <StackPanel Spacing="2">
+        <Border Classes="nav selected">
+          <DockPanel>
+            <TextBlock x:Name="Count" DockPanel.Dock="Right" FontSize="12" />
+            <TextBlock Text="Library" />
+          </DockPanel>
+        </Border>
+        <Border Classes="nav"><TextBlock Text="Recently Read" /></Border>
+        <Border Classes="nav"><TextBlock Text="Bookmarks" /></Border>
+        <Border Classes="nav"><TextBlock Text="Marked for Later" /></Border>
+        <Border Classes="nav"><TextBlock Text="Updates" /></Border>
+        <Border Classes="nav"><TextBlock Text="Archive Activity" /></Border>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- Library -->
+    <Border Grid.Column="1" Background="{StaticResource BgContent}" CornerRadius="10,0,0,0" Margin="0,8,0,0">
+      <DockPanel Margin="28,22,12,0">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="14" Margin="0,0,0,16">
+          <TextBlock Text="Your Library" FontFamily="{StaticResource Serif}" FontWeight="Bold" FontSize="26" />
+          <TextBlock x:Name="Archived" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+        </StackPanel>
+
+        <ScrollViewer>
+          <ItemsControl x:Name="Works" Margin="0,0,16,24">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="views:WorkRow">
+                <Border Padding="14,15" BorderBrush="{StaticResource BgElevated}" BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="26" Height="26" CornerRadius="6" Background="{StaticResource BgControl}" VerticalAlignment="Top" Margin="0,2,14,0">
+                      <TextBlock Text="{Binding Initial}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Spacing="7">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding Work.Title}" FontFamily="{StaticResource Serif}" FontWeight="Bold" FontSize="17" />
+                        <TextBlock Text="{Binding Byline}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding Work.Fandom}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondary}" />
+                      <WrapPanel>
+                        <Border Classes="chip" Background="{StaticResource RoseSoft}">
+                          <TextBlock Text="{Binding Work.Relationship}" Foreground="{StaticResource RoseText}" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Work.Tags}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <Border Classes="chip"><TextBlock Text="{Binding}" /></Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </WrapPanel>
+                      <TextBlock Text="{Binding Work.Summary}" FontFamily="{StaticResource Serif}" FontSize="14" LineHeight="21" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
+                      <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{StaticResource TextSecondary}" />
+                      <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{Binding Read}" FontSize="12" Foreground="{StaticResource TextSecondary}" />
+                        <ProgressBar Value="{Binding Work.PercentRead}" Maximum="100" Width="84" MinWidth="84" Height="3" MinHeight="3" Foreground="{StaticResource Accent}" Background="{StaticResource BgControl}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Percent}" FontSize="12" Foreground="{StaticResource TextSecondary}" />
+                      </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="2" Text="Saved offline" FontSize="12" Foreground="{StaticResource SageText}" Margin="16,3,0,0" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

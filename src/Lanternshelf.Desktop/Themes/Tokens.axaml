@@ -1,0 +1,24 @@
+<!-- The mockup's midnight theme. docs/brand/tokens.md lists the same values; change both together. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="BgWindow" Color="#10131B" />
+  <SolidColorBrush x:Key="BgContent" Color="#1A202B" />
+  <SolidColorBrush x:Key="BgElevated" Color="#252C39" />
+  <SolidColorBrush x:Key="BgControl" Color="#2A3140" />
+  <SolidColorBrush x:Key="BgInput" Color="#0E1118" />
+  <SolidColorBrush x:Key="TextPrimary" Color="#F4EDE0" />
+  <SolidColorBrush x:Key="TextSecondary" Color="#B6B0A6" />
+  <SolidColorBrush x:Key="TextTertiary" Color="#8E8C89" />
+  <SolidColorBrush x:Key="Accent" Color="#E9B86E" />
+  <SolidColorBrush x:Key="AccentSelected" Color="#E9B86E" Opacity="0.13" />
+  <SolidColorBrush x:Key="SageText" Color="#B4C4B9" />
+  <SolidColorBrush x:Key="RoseText" Color="#DDB0BC" />
+  <SolidColorBrush x:Key="RoseSoft" Color="#C78C9C" Opacity="0.14" />
+
+  <FontFamily x:Key="Sans">Segoe UI Variable, Segoe UI</FontFamily>
+  <FontFamily x:Key="Serif">avares://Lanternshelf/Assets/Fonts/Literata#Literata</FontFamily>
+
+  <!-- The lantern, on its 24 x 24 grid: the frame, then the flame. -->
+  <StreamGeometry x:Key="LanternFrame">M9.6 5.4a2.4 2.4 0 0 1 4.8 0 M8 6.6h8 M8.4 6.6C6.2 9.6 6.2 15.4 8.4 18.4h7.2c2.2-3 2.2-8.8 0-11.8 M7.4 20.6h9.2M8.4 18.4v2.2M15.6 18.4v2.2</StreamGeometry>
+  <StreamGeometry x:Key="LanternFlame">M12 9.8c1.5 1.8 2.2 2.9 2.2 4.1a2.2 2.2 0 0 1-4.4 0c0-1.2.7-2.3 2.2-4.1z</StreamGeometry>
+</ResourceDictionary>
