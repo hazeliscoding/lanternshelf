@@ -1,0 +1,7 @@
+# Normalize to LF everywhere.
+* text=auto eol=lf
+
+# Binary brand and font files
+*.png binary
+*.ico binary
+*.ttf binary
