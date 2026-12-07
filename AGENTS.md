@@ -25,6 +25,7 @@ These are the working rules for agents in this repo. Lanternshelf is a Windows t
 - .NET 10 with nullable on and warnings as errors.
 - `Lanternshelf.Core` holds taking in downloads, saving and the index, and never references Avalonia. `Lanternshelf.Desktop` is the app. `Lanternshelf.Tests` holds the tests.
 - NativeAOT must stay free of warnings: no reflection-based serialization. Use source generators.
+- `Library.TakeIn` is the only code that writes to the library folder. `Download.Read` decides whether a file is an AO3 download; anything it rejects is never moved, renamed or changed.
 - `SampleLibrary` holds the invented works the placeholder screen shows. It goes when the library folder arrives.
 - The network guard allows one file, `Desktop/Updates/Updater.cs`. Add a file to its list only with a decision in `ROADMAP.md`.
 - Structural rules get tests. When a decision is a rule about the code's shape, add a test that fails when it's broken, with a positive control.
