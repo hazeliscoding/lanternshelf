@@ -1,4 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Platform.Storage;
+using Lanternshelf.Core;
 
 namespace Lanternshelf.Desktop.Views;
 
@@ -13,7 +16,12 @@ public partial class MainWindow : Window
         Works.ItemsSource = rows;
         Count.Text = rows.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
         Archived.Text = $"{rows.Count} works safely archived";
+        DragDrop.SetAllowDrop(this, true);
+        DragDrop.AddDropHandler(this, (_, e) => Intake.TakeIn(Library, e.DataTransfer.TryGetFiles()?.Select(file => file.TryGetLocalPath()).OfType<string>() ?? []));
     }
+
+    /// <summary>Where a file dropped on the window is taken in. Null in tests and before the app sets it.</summary>
+    public Library? Library { get; init; }
 
     public void Open()
     {
