@@ -137,3 +137,8 @@ A dogfooding log, then public signals after release (issues, downloads). The tes
   - `GET /works/<id>?view_full_work=true`: `429` from Cloudflare in 204 ms, empty body, no `Retry-After`. The spike stopped there.
   - What it shows: AO3's edge doesn't refuse this program outright. What it doesn't show: whether the edge counts requests per address (the fourth here; on 2026-12-02 the first, after browser pages from the same PC) or treats `/works/` differently. Answers taking 8 to 52 seconds say AO3 is still strained, so the waits M1 settles should be long.
   - Still open: where a work is saved from, and the limits. The full-work view has not yet been fetched by the program.
+- **Observed 2026-12-07, 14:32 UTC, signed out: the same work refused again, a second work not refused but never answered.**
+  - The work refused on 2026-12-03 (rated Mature): `429` from Cloudflare in 396 ms, as the first request in four days. So the refusal isn't a count of this program's requests.
+  - A second work (not Mature), asked seconds later: no refusal. The connection opened and AO3 sent nothing for 60 s, when the spike gave up. That is slowness, not a block, and it rules out a blanket rule against programs on `/works/`.
+  - Not known: why the first work is refused. Its rating is one difference between the two; two works can't show it's the cause. The full-work view still hasn't been fetched by the program.
+  - The spike now logs a request with no answer and stops, instead of crashing, and waits up to 120 s.
