@@ -37,7 +37,7 @@ A throwaway spike against live AO3 with the owner's account, to settle how the a
 
 The owner clicks Download on AO3 in their browser and chooses HTML. Lanternshelf does the rest.
 
-- [ ] Read one of AO3's HTML downloads, saved by the owner in their browser: what it carries (tags, summary, notes, chapters, the work's address) and how it names its work. Fixtures are invented works in that shape.
+- [x] Read one of AO3's HTML downloads, saved by the owner in their browser: what it carries (tags, summary, notes, chapters, the work's address) and how it names its work. Fixtures are invented works in that shape.
 - [ ] The library folder: settle its layout and file names, and whether a copy is AO3's file unchanged. Recommended: unchanged.
 - [ ] Take in a download from a watched folder, or a file dragged onto the window. Settle which folder, and whether the file is moved or copied. A file that isn't an AO3 download is never touched.
 - [ ] Writes are atomic. A fuller download of the same work replaces the copy and the old one becomes a version; one with fewer chapters or less text is kept as a version beside the copy, never over it.
@@ -149,3 +149,9 @@ A dogfooding log, then public signals after release (issues, downloads). The tes
 - **The second architecture characteristic is now "Asks AO3 for nothing".** It was "Gentle on AO3". Why: the gentlest request is none. Gave up: nothing the smaller design still had.
 - **Only the update check may use the network.** The network guard's list drops the AO3 client and keeps `Desktop/Updates/Updater.cs`. Why: with no fetching there is no reason for a second file. Gave up: nothing until fetching returns, when the client is added back by a decision here.
 - **Copies come from AO3's HTML download only.** Why: copies stay plain HTML, and it's the one format AO3 offered on 2026-12-02. Gave up: EPUB and the rest, under Later.
+- **Read 2026-12-07: one HTML download, saved by the owner in their browser (one chapter, 26 KB).** It stays on the owner's PC; fixtures are invented works in this shape.
+  - One self-contained XHTML file: one `<style>` block, no script, nothing loaded from elsewhere. It opens offline as it is.
+  - `#preface` names the work: a `p.message` with the title and a link to `https://archiveofourown.org/works/<number>`. That number is how a download is known to be AO3's and which work it is. The file name is the title with punctuation dropped, and no number.
+  - `dl.tags` carries Rating, Archive Warning, Category, Fandom, Relationship, Characters, Additional Tags, Language and Stats. Stats reads `Published: <date> Words: <n> Chapters: <n>/<n>`, enough to tell a fuller download from a shorter one.
+  - Then the title in `h1`, the author in `div.byline a[rel=author]`, and Summary and Notes as `blockquote.userstuff`. The text is in `#chapters`, and end notes in `#afterword #endnotes`.
+  - Not seen: a download with several chapters, so how chapters are marked inside `#chapters`, and whether Stats gains an updated date, are still to be read.
