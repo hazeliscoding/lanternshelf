@@ -9,15 +9,16 @@ public sealed record Download(int WorkId, int Chapters, int Words)
     /// <summary>Null when the page isn't an AO3 download, so the file is left alone.</summary>
     public static Download? Read(string html)
     {
+        // The preface and its tags open the file. Only that part is searched, so a huge or crafted page costs no more than a real one.
+        var top = html[..Math.Min(html.Length, 200_000)];
         // AO3's own preface line, not just any link to a work: a page that merely mentions a fic is someone else's file.
-        var work = Regex.Match(html, """<div id="preface">[\s\S]{0,2000}?Posted originally on the\s+<a href="https?://archiveofourown\.org/?">Archive of Our Own</a>\s+at\s+<a href="https?://archiveofourown\.org/works/(\d+)["/]""");
+        var work = Regex.Match(top, """<div id="preface">[\s\S]{0,2000}?Posted originally on the\s+<a href="https?://archiveofourown\.org/?">Archive of Our Own</a>\s+at\s+<a href="https?://archiveofourown\.org/works/(\d+)["/]""");
         if (!work.Success || !int.TryParse(work.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var id))
         {
             return null;
         }
 
-        // Both searches are bounded, so a crafted page can't make them slow.
-        var stats = Regex.Match(html, """<dt>Stats:</dt>\s*<dd>([\s\S]{0,2000}?)</dd>""").Groups[1].Value;
+        var stats = Regex.Match(top[work.Index..], """<dt>Stats:</dt>\s*<dd>([\s\S]{0,2000}?)</dd>""").Groups[1].Value;
         return new(id, Number(stats, "Chapters"), Number(stats, "Words"));
     }
 
