@@ -1,12 +1,11 @@
 namespace Lanternshelf.Tests.Guards;
 
-// Gentle on AO3: every request goes through one client behind the request queue, so there is one place to enforce
-// the limits. The update check is the only other network code. Neither file exists yet; M2 and M6 add them.
+// Asks AO3 for nothing: the app takes in files the owner downloaded and never fetches. The update check is the
+// only network code. Its file doesn't exist yet; M6 adds it.
 public sealed class NetworkGuardTests
 {
     private static readonly string[] Allowed =
     [
-        "src/Lanternshelf.Core/Ao3/Ao3Client.cs",
         "src/Lanternshelf.Desktop/Updates/Updater.cs",
     ];
 
@@ -33,7 +32,7 @@ public sealed class NetworkGuardTests
         Allowed.Contains(file) ? [] : Repo.Scan(file, text, Apis);
 
     [Fact]
-    public void Only_the_AO3_client_and_the_updater_use_the_network() =>
+    public void Only_the_updater_uses_the_network() =>
         Assert.Empty(Repo.SourceFiles("src").SelectMany(file => Scan(file, Repo.Read(file))));
 
     [Theory]
@@ -45,13 +44,13 @@ public sealed class NetworkGuardTests
     [InlineData("<WebView Source=\"x\" />")]
     [InlineData("[DllImport(\"winhttp\")]")]
     [InlineData("new UpdateManager(source)")]
-    public void The_scan_catches_network_code_outside_the_two_files(string line) =>
+    public void The_scan_catches_network_code_outside_the_updater(string line) =>
         Assert.NotEmpty(Scan("src/Lanternshelf.Desktop/Views/Planted.cs", line));
 
     [Fact]
-    public void The_two_files_are_the_only_exceptions()
+    public void The_updater_is_the_only_exception()
     {
-        Assert.Empty(Scan("src/Lanternshelf.Core/Ao3/Ao3Client.cs", "new HttpClient()"));
-        Assert.NotEmpty(Scan("src/Lanternshelf.Core/Ao3/Other.cs", "new HttpClient()"));
+        Assert.Empty(Scan("src/Lanternshelf.Desktop/Updates/Updater.cs", "new HttpClient()"));
+        Assert.NotEmpty(Scan("src/Lanternshelf.Core/Ao3/Ao3Client.cs", "new HttpClient()"));
     }
 }
