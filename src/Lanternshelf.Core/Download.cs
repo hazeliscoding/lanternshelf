@@ -16,7 +16,8 @@ public sealed record Download(int WorkId, int Chapters, int Words)
             return null;
         }
 
-        var stats = Regex.Match(html, """<dt>Stats:</dt>\s*<dd>([\s\S]*?)</dd>""").Groups[1].Value;
+        // Both searches are bounded, so a crafted page can't make them slow.
+        var stats = Regex.Match(html, """<dt>Stats:</dt>\s*<dd>([\s\S]{0,2000}?)</dd>""").Groups[1].Value;
         return new(id, Number(stats, "Chapters"), Number(stats, "Words"));
     }
 
