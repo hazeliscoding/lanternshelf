@@ -23,6 +23,12 @@ public sealed class Library(string folder)
     public Taken TakeIn(string file)
     {
         file = Path.GetFullPath(file);
+        // The watched folder holds anything. The longest works are a few megabytes; a huge file is never read into memory.
+        if (new FileInfo(file).Length > 100 * 1024 * 1024)
+        {
+            return Taken.NotADownload;
+        }
+
         var html = File.ReadAllText(file);
         if (Download.Read(html) is not { } download)
         {

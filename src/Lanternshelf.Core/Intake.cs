@@ -46,7 +46,9 @@ public sealed class Intake : IDisposable
             {
                 library?.TakeIn(file);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+#pragma warning disable CA1031 // This runs on a timer in a tray app: one file that can't be taken in must not end the process, now or at every start.
+            catch (Exception)
+#pragma warning restore CA1031
             {
                 // shortcut: a file still being written waits for the next event in the folder; add a timed retry if downloads get stuck.
             }
