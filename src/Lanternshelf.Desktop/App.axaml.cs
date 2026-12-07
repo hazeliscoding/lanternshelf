@@ -23,7 +23,9 @@ public partial class App : Application
             // Closing the window hides it; only Quit in the tray menu ends the app.
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             // shortcut: the library folder comes from an environment variable and Downloads from its usual place; Settings (M4) replaces both.
+            // Read from the user's own settings too: a program started from an older terminal doesn't see a variable set since.
             var library = new Library(Environment.GetEnvironmentVariable("LANTERNSHELF_LIBRARY")
+                ?? Environment.GetEnvironmentVariable("LANTERNSHELF_LIBRARY", EnvironmentVariableTarget.User)
                 ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Lanternshelf"));
             var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
             _intake = Directory.Exists(downloads) ? new Intake(library, downloads) : null;
