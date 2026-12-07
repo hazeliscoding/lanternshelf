@@ -1,13 +1,13 @@
 # Roadmap
 
-Lanternshelf is a Windows tray app (.NET 10, Avalonia 12) that keeps the owner's own copy of every AO3 fic they read. This file lists the milestones to build, what's out of scope, and every decision so far with its reason.
+Lanternshelf is a Windows tray app (.NET 10, Avalonia 12) that keeps the AO3 fics the owner downloads as a library of their own. This file lists the milestones to build, what's out of scope, and every decision so far with its reason.
 
 ## Architecture characteristics
 
 What the design must protect, in this order when two conflict. Everything else gets ordinary good design.
 
 1. **Copies outlive everything.** Plain HTML files in a normal folder, which open in any browser without the app. The search index can be rebuilt from the files. An update never replaces a saved work with less.
-2. **Gentle on AO3.** One request at a time, waits between requests, backing off when AO3 is slow or erroring, and never fetching an unchanged work again. The owner's account is never put at risk.
+2. **Asks AO3 for nothing.** The owner downloads in their own browser, and the app only takes in the file. No request to AO3, no sign-in, nothing that can burden the site or put the owner's account at risk.
 3. **Light in the background.** A tray app that starts fast and uses little memory.
 
 ## M0: Placeholder
@@ -23,7 +23,7 @@ What the design must protect, in this order when two conflict. Everything else g
 
 ## M1: Ask AO3, gently (spike)
 
-A throwaway spike against live AO3 with the owner's account. It settles the questions the rest depends on, then its findings go under Decisions.
+A throwaway spike against live AO3 with the owner's account, to settle how the app would fetch works itself.
 
 - [x] Read AO3's Terms of Service and ToS FAQ directly. Until then, the wording this plan rests on comes from search summaries.
 - [ ] Settle how the app signs in: AO3's own sign-in page in an embedded browser, or a form of its own. Either way, only the session is kept.
@@ -31,37 +31,29 @@ A throwaway spike against live AO3 with the owner's account. It settles the ques
 - [ ] Settle how to spot a new chapter without fetching the work, and how often History is checked.
 - [ ] Settle the limits: the wait between requests, and what counts as slow.
 
-`spike/Ao3Spike` is the spike: at most four requests, ten seconds apart, no retry, and a log of each. Its header has the commands. It goes when M2's request queue arrives.
+**Closed unfinished on 2026-12-07.** AO3 served the spike's sign-in and one page of History once, and never a work page. The app no longer fetches, so the open boxes wait with "Fetching for the owner" under Later. What was observed is under Decisions. `spike/Ao3Spike` stays for that day; its header has the commands.
 
-**Done when:** each question above has a dated decision here with what was observed; the owner's signed-in session has read one page of History and saved one whole work to an HTML file that opens offline in a browser; and the spike's log shows every request it made.
+## M2: Take in a download
 
-## M2: Save a work
+The owner clicks Download on AO3 in their browser and chooses HTML. Lanternshelf does the rest.
 
-- [ ] The saved file: one HTML file per work with its tags, summary, notes and chapters, readable on its own. Settle the folder layout and file names first.
-- [ ] Writes are atomic, and an update that would drop chapters or text is kept as a new version beside the old one, never over it.
-- [ ] The request queue: one at a time, with M1's waits and back-off, the only path to AO3.
-- [ ] Drag in a link to save a work right away.
+- [ ] Read one of AO3's HTML downloads, saved by the owner in their browser: what it carries (tags, summary, notes, chapters, the work's address) and how it names its work. Fixtures are invented works in that shape.
+- [ ] The library folder: settle its layout and file names, and whether a copy is AO3's file unchanged. Recommended: unchanged.
+- [ ] Take in a download from a watched folder, or a file dragged onto the window. Settle which folder, and whether the file is moved or copied. A file that isn't an AO3 download is never touched.
+- [ ] Writes are atomic. A fuller download of the same work replaces the copy and the old one becomes a version; one with fewer chapters or less text is kept as a version beside the copy, never over it.
 
-**Done when:** against a fake AO3 serving invented works, tests show a work saved and reopened, a shorter update kept beside the fuller copy, a crash mid-write leaving the old file whole, and the queue never running two requests at once or retrying into an erroring server; and a saved file opens in a browser with the app closed.
+**Done when:** with invented downloads, tests show a download taken in and reopened, the same work downloaded twice giving one copy and one version, a shorter download kept beside the fuller copy, a crash mid-write leaving the old file whole, and a file that isn't an AO3 download left alone; the owner downloads a work in their browser and its copy appears in the library folder without touching the app; and that copy opens in a browser with the app closed.
 
-## M3: Follow your reading
-
-- [ ] Sign in, with the session encrypted by Windows (DPAPI). Sign out forgets it.
-- [ ] Follow History, Bookmarks and Marked for Later, and save what's new.
-- [ ] Updates: new chapters are added to the copy, and an unchanged work is never fetched again.
-- [ ] A work deleted or locked on AO3 keeps its copy and is flagged.
-- [ ] Archive Activity, with its "How Lanternshelf asks" panel, and the offline banner.
-
-**Done when:** against the fake AO3, tests cover a new work in each of the three lists, a new chapter, an unchanged work costing no work fetch, and a deleted and a locked work keeping their copies; no test or file holds a password; and the owner's real History has been followed for a week with no AO3 error or warning.
+M3 (Follow your reading) moved to Later on 2026-12-07. The numbers after it stay, so earlier decisions still point at the right milestone.
 
 ## M4: Library and reader
 
 - [ ] The library as a list or a grid, with tag filters and sorting by last read, from an index rebuilt from the files.
-- [ ] The work panel: chapters, saved versions, and the copy on this PC next to AO3's.
+- [ ] The work panel: chapters and saved versions.
 - [ ] The reader: theme, font, size and width, with the place kept.
 - [ ] Reading colours follow Windows contrast themes, and text contrast meets WCAG 1.4.3.
 - [ ] Geist bundled as static TTF files, and the mockup's own title bar in place of the system one.
-- [ ] Settings, the empty state, and the mockup's remaining views.
+- [ ] Settings, the empty state, and the mockup's remaining views, except those for following (sign-in, Archive Activity, the offline banner), which wait under Later.
 
 **Done when:** deleting the index and reopening gives the same library; tests cover each filter and the kept place; and the owner has read a whole work in the reader.
 
@@ -76,13 +68,16 @@ A throwaway spike against live AO3 with the owner's account. It settles the ques
 
 ## M6: 1.0
 
-- [ ] A signed Setup that updates itself through Velopack from GitHub Releases, as Hedgequill does. Settle first when an update installs: a tray app rarely closes, and it must never restart in the middle of saving a work.
+- [ ] A signed Setup that updates itself through Velopack from GitHub Releases, as Hedgequill does. Settle first when an update installs: a tray app rarely closes, and it must never restart in the middle of taking in a download.
 - [ ] `CONTRIBUTING.md`, `SECURITY.md`, screenshots in the README, and Help.
 
-**Done when:** the release installs on a clean Windows runner and updates itself to a test release; and after a month of the owner's reading, every work in their History opens from the library folder with AO3 unreachable.
+**Done when:** the release installs on a clean Windows runner and updates itself to a test release; and after a month of the owner's reading, every work they downloaded opens from the library folder with AO3 unreachable.
 
 ## Later
 
+- **Fetching for the owner,** the first plan: sign in, follow History, Bookmarks and Marked for Later, add new chapters, flag works deleted or locked on AO3, save a dragged-in link, and show Archive Activity. All of it through one gentle request queue, with only the session kept. It waits until AO3 serves work pages to a program that says what it is. M1's open boxes and the 2026-12 observations are where to start.
+- Taking in AO3's other download formats, such as EPUB.
+- A button that opens a work's AO3 page in the browser, to download it again.
 - macOS and Linux.
 - The owner's own shelves, folders and ratings.
 
@@ -95,19 +90,19 @@ A throwaway spike against live AO3 with the owner's account. It settles the ques
 
 ## How we'll know it works
 
-A dogfooding log, then public signals after release (issues, downloads). The test that matters: the next time AO3 is unreachable, everything the owner has read still opens.
+A dogfooding log, then public signals after release (issues, downloads). The test that matters: the next time AO3 is unreachable, everything the owner has saved still opens.
 
 ## Decisions
 
 ### 2026-11-16
 
 - **A copy of every AO3 fic the owner reads, kept on their own PC.** Why: fics open in tabs were lost in the outage of 2026-10-29 to 2026-11-15. Reading stays on AO3 in the browser.
-- **A desktop app only, no browser extension.** Why: an extension and an app are two things to maintain. Gave up: saving from the page the browser already loaded, which would add no traffic to AO3. The app fetches pages itself.
-- **The app signs in to AO3 and follows History, Bookmarks and Marked for Later.** It saves whole works, updates them, and saves a dragged-in link right away. Only the session is stored, encrypted by Windows. Gave up: working without an account, and any way for the app to sign in again by itself.
+- **A desktop app only, no browser extension.** Why: an extension and an app are two things to maintain. Gave up: saving from the page the browser already loaded, which would add no traffic to AO3. The app fetches pages itself. (Last sentence superseded 2026-12-07: the app fetches nothing.)
+- **The app signs in to AO3 and follows History, Bookmarks and Marked for Later.** It saves whole works, updates them, and saves a dragged-in link right away. Only the session is stored, encrypted by Windows. Gave up: working without an account, and any way for the app to sign in again by itself. (Superseded 2026-12-07; now under Later.)
 - **The first library has AO3's tags only:** filters, sort by last read, flags for deleted or locked works, and a reader that keeps the place. Gave up: the owner's own shelves, folders and ratings, which wait under Later.
 - **Free and open source, in a public repo.** Why: AO3's ToS FAQ forbids apps that paywall AO3 content (wording from a search summary, to be read directly in M1), and fandom turned on ao3.life for reposting and selling. Gave up: any income from it.
 - **Windows only for now.** Why: it's the owner's platform, and it avoids Apple's yearly notarization fee and a second set of builds to test. Gave up: Mac and Linux readers, for now.
-- **The three architecture characteristics above.** Gave up: speed of saving, since gentle comes before fast, and a compact database as the store, since files come first.
+- **The three architecture characteristics above.** (The second was "Gentle on AO3" until 2026-12-07.) Gave up: speed of saving, since gentle comes before fast, and a compact database as the store, since files come first.
 - **Never: hosting, sharing, selling, AI, or storing the password.**
 - **The name is Lanternshelf.** No GitHub user, organization, repo or winget package had it. Dropped: "Archive of My Own" (too close to the OTW's name), Otterkeep (taken) and Lanternleaf. Not checked: the Microsoft Store, USPTO, and who holds `lanternshelf.com`.
 - **The [mockup](https://claude.ai/artifact/HBtu4vFVHiJkF8Axyn633H) directs the design, and the app keeps its motion.** Gave up: the freedom to redesign in code.
@@ -144,3 +139,13 @@ A dogfooding log, then public signals after release (issues, downloads). The tes
   - 14:40 UTC, the second work asked again, alone: `429` from Cloudflare in 520 ms. So the refusal isn't tied to one work or its rating, and "rules out a blanket rule" above was too strong. Across all runs the program has asked for a work page five times: four refused at the edge, one never answered, none served. Sign-in and History were served once and refused once.
   - Where that leaves M1: sign-in by the app's own form and History as the change check have evidence. Saving a work has none, and more runs would only be retries. The spike rests until AO3 says something or the owner picks another route.
   - The spike now logs a request with no answer and stops, instead of crashing, and waits up to 120 s.
+
+### 2026-12-07
+
+- **Lanternshelf takes in what the owner downloads, and asks AO3 for nothing.** The owner clicks AO3's Download button in their browser and chooses HTML. The app picks the file up from a watched folder or a drag, files it in the library folder and keeps earlier versions. This supersedes the 2026-11-16 decision that the app signs in and follows the owner's lists.
+  - Why: across five runs AO3's edge never served a work page to the spike, and no cause could be found. Users of other tools that fetch for themselves report the same since 2026-11-15, and the maintainers who won't disguise their tools are waiting. A browser passes, and Lanternshelf won't pretend to be one. An app that asks for nothing can't be refused, adds no load to AO3 and can't put the owner's account at risk.
+  - Gave up: saving on its own, noticing new chapters, flagging works deleted or locked on AO3, and saving a dragged-in link. The owner downloads a work again to update it. The mockup's sign-in, Archive Activity and offline banner aren't built. All of it waits under Later.
+  - M1 is closed unfinished, M3 moved to Later, and M2 became "Take in a download".
+- **The second architecture characteristic is now "Asks AO3 for nothing".** It was "Gentle on AO3". Why: the gentlest request is none. Gave up: nothing the smaller design still had.
+- **Only the update check may use the network.** The network guard's list drops the AO3 client and keeps `Desktop/Updates/Updater.cs`. Why: with no fetching there is no reason for a second file. Gave up: nothing until fetching returns, when the client is added back by a decision here.
+- **Copies come from AO3's HTML download only.** Why: copies stay plain HTML, and it's the one format AO3 offered on 2026-12-02. Gave up: EPUB and the rest, under Later.

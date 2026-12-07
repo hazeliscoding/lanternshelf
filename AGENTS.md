@@ -1,6 +1,6 @@
 # AGENTS.md
 
-These are the working rules for agents in this repo. Lanternshelf is a Windows tray app (.NET 10, Avalonia 12, Apache-2.0) that keeps the owner's own copy of every AO3 fic they read.
+These are the working rules for agents in this repo. Lanternshelf is a Windows tray app (.NET 10, Avalonia 12, Apache-2.0) that keeps the AO3 fics the owner downloads as a library of their own.
 
 ## Sources of truth
 
@@ -12,21 +12,21 @@ These are the working rules for agents in this repo. Lanternshelf is a Windows t
 ## Hard rules
 
 - **Never host, share, sell or feed AI.** No upload, export-to-web, sync server, sharing link or AI feature, and no code that sends a saved work anywhere. The works belong to their authors, AO3's terms forbid apps that host or paywall its content, and fandom shut down a site that did.
-- **Gentle on AO3.** Every request to AO3 goes through the one request queue: one at a time, a wait between requests, back-off when AO3 is slow or erroring, and no fetch of a work that hasn't changed. Never add a second path to AO3, run requests in parallel, retry in a tight loop, or loosen a limit without the owner. AO3's terms forbid disrupting the site and let it ban a program that causes problems, and the account at risk is the owner's.
-- **Never store the password.** Only the signed-in session is kept, encrypted with Windows DPAPI. The password is never written to disk, a log, a test or a crash report. A leaked session expires; a leaked password doesn't.
-- **Never replace a saved work with less.** Write atomically (temporary file, then replace). When an update has fewer chapters or less text than the copy, or AO3 says the work is deleted or locked, the copy stays and the new state is recorded beside it. The app exists for the day AO3 has less than the reader does.
+- **Ask AO3 for nothing.** The owner downloads works in their own browser, and the app takes in the files. No code sends a request to AO3, and nothing signs in or asks for a password or a session. AO3's edge refused the program that tried in December 2026, and an app that never asks can't burden the site or put the owner's account at risk. Fetching is a Later idea in `ROADMAP.md`; don't start it without the owner.
+- **Never replace a saved work with less.** Write atomically (temporary file, then replace). When a download has fewer chapters or less text than the copy, the copy stays and the download is kept beside it as a version. The app exists for the day AO3 has less than the reader does.
+- **Never touch a file that isn't an AO3 download.** The watched folder holds the owner's other files too.
 - **Copies stay plain HTML** that opens in any browser without Lanternshelf. The index is a cache rebuilt from the files; never keep anything only in the index.
-- **The UI follows the mockup,** including its motion: four timings (140, 220, 300 and 420 ms), the ease-out curve `cubic-bezier(.22,1,.36,1)` and the light spring `cubic-bezier(.3,1.12,.5,1)`. Every timing drops to 0 when the Reduce motion setting or Windows' own is on. Looping animations stop while the window is hidden, so the tray app stays light.
+- **The UI follows the mockup,** except its views for following (sign-in, Archive Activity, the offline banner), which aren't built. That includes its motion: four timings (140, 220, 300 and 420 ms), the ease-out curve `cubic-bezier(.22,1,.36,1)` and the light spring `cubic-bezier(.3,1.12,.5,1)`. Every timing drops to 0 when the Reduce motion setting or Windows' own is on. Looping animations stop while the window is hidden, so the tray app stays light.
 - **Tests and fixtures use invented works, never a real fic,** and never the owner's History. This repo is public, and a real fic in it would be hosting one.
-- **Tests never call live AO3.** They run against a fake. Only M1's spike (`spike/Ao3Spike`), run by hand by the owner, touches the real site. Never run it for them: it asks for their password.
+- **Tests never call live AO3.** `spike/Ao3Spike` is M1's finished spike, kept for the Later idea. It's outside the solution, only the owner runs it, and it asks for their password: never run it.
 
 ## Code
 
 - .NET 10 with nullable on and warnings as errors.
-- `Lanternshelf.Core` holds saving, the request queue, the index and the AO3 client, and never references Avalonia. `Lanternshelf.Desktop` is the app. `Lanternshelf.Tests` holds the tests.
+- `Lanternshelf.Core` holds taking in downloads, saving and the index, and never references Avalonia. `Lanternshelf.Desktop` is the app. `Lanternshelf.Tests` holds the tests.
 - NativeAOT must stay free of warnings: no reflection-based serialization. Use source generators.
 - `SampleLibrary` holds the invented works the placeholder screen shows. It goes when the library folder arrives.
-- The network guard allows two files, `Core/Ao3/Ao3Client.cs` and `Desktop/Updates/Updater.cs`. Add a file to its list only with a decision in `ROADMAP.md`.
+- The network guard allows one file, `Desktop/Updates/Updater.cs`. Add a file to its list only with a decision in `ROADMAP.md`.
 - Structural rules get tests. When a decision is a rule about the code's shape, add a test that fails when it's broken, with a positive control.
 
 ## Brand
@@ -45,13 +45,12 @@ These are the working rules for agents in this repo. Lanternshelf is a Windows t
 One meaning per term. Use these words in code, docs and commits.
 
 - **Work:** one fic on AO3, whole, with its chapters, tags, summary and notes.
+- **Download:** the HTML file AO3's Download button gives the owner's browser.
 - **Copy:** a work as saved on this PC, in one HTML file.
 - **Version:** an earlier state of a copy, kept when the work changed.
 - **Library folder:** the normal folder that holds every copy.
 - **Index:** the search data built from the library folder. Deleting it loses nothing.
-- **Session:** what AO3 gives a signed-in browser. It's the only credential kept.
-- **Request queue:** the single path to AO3, which enforces the gentle limits.
-- **Gone:** a work AO3 now reports as deleted or locked. Its copy stays.
+- **Take in:** to turn a download into a copy in the library folder.
 
 ## Commands
 
