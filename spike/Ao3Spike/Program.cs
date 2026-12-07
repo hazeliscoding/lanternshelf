@@ -31,7 +31,7 @@ if (args.Length == 0 || !int.TryParse(args[0], CultureInfo.InvariantCulture, out
 
 var folder = Directory.CreateDirectory(Path.Combine("artifacts", "spike")).FullName;
 var log = Path.Combine(folder, "requests.log");
-using var http = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer() }) { Timeout = TimeSpan.FromSeconds(60) };
+using var http = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer() }) { Timeout = TimeSpan.FromSeconds(120) }; // AO3 took 52 s to answer History on 2026-12-03.
 // Says what is asking, so AO3 can tell this program apart and block it alone if it ever needs to.
 http.DefaultRequestHeaders.UserAgent.ParseAdd("Lanternshelf-spike/0.0 (+https://github.com/hazeliscoding/lanternshelf)");
 DateTime? last = null;
@@ -102,8 +102,23 @@ async Task<string> Send(HttpMethod method, string path, Dictionary<string, strin
 
     using var request = new HttpRequestMessage(method, Site + path) { Content = form is null ? null : new FormUrlEncodedContent(form) };
     var clock = Stopwatch.StartNew();
-    using var response = await http.SendAsync(request);
-    var body = await response.Content.ReadAsStringAsync();
+    HttpResponseMessage answer;
+    string body;
+    try
+    {
+        answer = await http.SendAsync(request);
+        body = await answer.Content.ReadAsStringAsync();
+    }
+    catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+    {
+        // No answer is a result too: it goes in the log and stops the run like any refusal.
+        var none = string.Create(CultureInfo.InvariantCulture, $"{DateTime.UtcNow:O}  {method,-4} {path.Split('?')[0]}  -> no answer  {clock.ElapsedMilliseconds} ms  {e.GetType().Name}");
+        File.AppendAllText(log, none + Environment.NewLine);
+        Console.WriteLine(none);
+        throw new Stop("AO3 didn't answer in time.");
+    }
+
+    using var response = answer;
     last = DateTime.UtcNow;
 
     // The final address without its query, and never the form: the log holds no credential.
